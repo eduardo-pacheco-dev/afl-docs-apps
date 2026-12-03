@@ -1,17 +1,88 @@
-const STORAGE_KEY = 'URL_REGISTRY';
+const SHEET_NAME = 'URLs';
+const SPREADSHEET_ID_KEY = 'URL_SPREADSHEET_ID';
+const HEADERS = ['id', 'name', 'url', 'description', 'createdAt', 'updatedAt'];
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
     .setTitle('Cadastro de URLs');
 }
 
-function getStore_() {
-  var raw = PropertiesService.getScriptProperties().getProperty(STORAGE_KEY);
-  return raw ? JSON.parse(raw) : [];
+function getSpreadsheet_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty(SPREADSHEET_ID_KEY);
+  var ss = null;
+
+  if (id) {
+    try {
+      ss = SpreadsheetApp.openById(id);
+    } catch (e) {
+      ss = null;
+    }
+  }
+
+  if (!ss) {
+    ss = SpreadsheetApp.create('Cadastro de URLs - Dados');
+    props.setProperty(SPREADSHEET_ID_KEY, ss.getId());
+  }
+
+  return ss;
 }
 
-function saveStore_(items) {
-  PropertiesService.getScriptProperties().setProperty(STORAGE_KEY, JSON.stringify(items));
+function getSheet_() {
+  var ss = getSpreadsheet_();
+  var sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+  }
+
+  ensureHeaders_(sheet);
+  return sheet;
+}
+
+function ensureHeaders_(sheet) {
+  var range = sheet.getRange(1, 1, 1, HEADERS.length);
+  var values = range.getValues()[0];
+  var same = HEADERS.every(function(header, index) {
+    return String(values[index] || '').trim() === header;
+  });
+
+  if (!same && sheet.getLastRow() === 0) {
+    range.setValues([HEADERS]);
+    sheet.setFrozenRows(1);
+    return;
+  }
+
+  if (!same) {
+    // If the first row is empty or doesn't match, set headers only when sheet is effectively empty.
+    var isEmpty = values.every(function(v) { return String(v || '').trim() === ''; });
+    if (isEmpty) {
+      range.setValues([HEADERS]);
+      sheet.setFrozenRows(1);
+    }
+  } else if (sheet.getFrozenRows() < 1) {
+    sheet.setFrozenRows(1);
+  }
+}
+
+function toIso_(value) {
+  if (Object.prototype.toString.call(value) === '[object Date]' && !isNaN(value.getTime())) {
+    return value.toISOString();
+  }
+  var str = String(value || '').trim();
+  if (!str) return '';
+  var date = new Date(str);
+  return isNaN(date.getTime()) ? str : date.toISOString();
+}
+
+function rowToItem_(row) {
+  return {
+    id: String(row[0] || ''),
+    name: String(row[1] || ''),
+    url: String(row[2] || ''),
+    description: String(row[3] || ''),
+    createdAt: toIso_(row[4]),
+    updatedAt: toIso_(row[5])
+  };
 }
 
 function generateId_() {
@@ -38,14 +109,32 @@ function validatePayload_(data) {
   };
 }
 
+function findRowById_(sheet, id) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return -1;
+  var ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (var i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]) === String(id)) return i + 2;
+  }
+  return -1;
+}
+
 function listUrls() {
-  return getStore_().sort(function(a, b) {
-    return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
-  });
+  var sheet = getSheet_();
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+
+  var values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
+  return values
+    .filter(function(row) { return String(row[0] || '').trim() !== ''; })
+    .map(rowToItem_)
+    .sort(function(a, b) {
+      return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+    });
 }
 
 function createUrl(data) {
-  var items = getStore_();
+  var sheet = getSheet_();
   var payload = validatePayload_(data);
   var now = new Date().toISOString();
   var item = {
@@ -56,34 +145,53 @@ function createUrl(data) {
     createdAt: now,
     updatedAt: now
   };
-  items.push(item);
-  saveStore_(items);
+
+  sheet.appendRow([
+    item.id,
+    item.name,
+    item.url,
+    item.description,
+    item.createdAt,
+    item.updatedAt
+  ]);
+
   return item;
 }
 
 function updateUrl(id, data) {
   if (!id) throw new Error('ID é obrigatório.');
-  var items = getStore_();
-  var index = items.findIndex(function(item) { return item.id === id; });
-  if (index === -1) throw new Error('Registro não encontrado.');
+  var sheet = getSheet_();
+  var rowIndex = findRowById_(sheet, id);
+  if (rowIndex === -1) throw new Error('Registro não encontrado.');
+
   var payload = validatePayload_(data);
-  items[index] = {
-    id: items[index].id,
+  var existing = rowToItem_(sheet.getRange(rowIndex, 1, 1, HEADERS.length).getValues()[0]);
+  var item = {
+    id: existing.id,
     name: payload.name,
     url: payload.url,
     description: payload.description,
-    createdAt: items[index].createdAt,
+    createdAt: existing.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
-  saveStore_(items);
-  return items[index];
+
+  sheet.getRange(rowIndex, 1, 1, HEADERS.length).setValues([[
+    item.id,
+    item.name,
+    item.url,
+    item.description,
+    item.createdAt,
+    item.updatedAt
+  ]]);
+
+  return item;
 }
 
 function deleteUrl(id) {
   if (!id) throw new Error('ID é obrigatório.');
-  var items = getStore_();
-  var next = items.filter(function(item) { return item.id !== id; });
-  if (next.length === items.length) throw new Error('Registro não encontrado.');
-  saveStore_(next);
+  var sheet = getSheet_();
+  var rowIndex = findRowById_(sheet, id);
+  if (rowIndex === -1) throw new Error('Registro não encontrado.');
+  sheet.deleteRow(rowIndex);
   return { success: true };
 }
