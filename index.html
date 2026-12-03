@@ -418,7 +418,7 @@
       <div class="page-header">
         <p class="page-header__label">Gerenciamento</p>
         <h1>Cadastro de URLs</h1>
-        <p>Crie, visualize, edite e remova URLs cadastradas. Os dados sÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o persistidos no Google Sheets.</p>
+        <p>Crie, visualize, edite e remova URLs cadastradas. Os dados são persistidos no Google Sheets.</p>
       </div>
 
       <div class="page-status" v-if="status" aria-live="polite">
@@ -444,8 +444,8 @@
               <tr>
                 <th scope="col">Nome</th>
                 <th scope="col">URL</th>
-                <th scope="col">DescriÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o</th>
-                <th scope="col" style="width: 160px;">AÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes</th>
+                <th scope="col">Descrição</th>
+                <th scope="col" style="width: 160px;">Ações</th>
               </tr>
             </thead>
             <tbody>
@@ -458,14 +458,14 @@
                 </td>
               </tr>
               <tr v-else-if="!items.length">
-                <td colspan="4" class="empty-state">Nenhuma URL cadastrada. Clique em "Adicionar URL" para comeÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ar.</td>
+                <td colspan="4" class="empty-state">Nenhuma URL cadastrada. Clique em "Adicionar URL" para começar.</td>
               </tr>
               <tr v-for="item in items" :key="item.id">
                 <td class="cell-name">{{ item.name }}</td>
                 <td>
                   <a class="cds-link" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.url }}</a>
                 </td>
-                <td>{{ item.description || 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â' }}</td>
+                <td>{{ item.description || '—' }}</td>
                 <td>
                   <div class="row-actions">
                     <button
@@ -520,7 +520,7 @@
                     type="text"
                     maxlength="120"
                     required
-                    placeholder="Ex.: DocumentaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o"
+                    placeholder="Ex.: Documentação"
                     autocomplete="off"
                   >
                 </div>
@@ -538,13 +538,13 @@
                   >
                 </div>
                 <div class="field full">
-                  <label class="cds-label" for="description">DescriÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o</label>
+                  <label class="cds-label" for="description">Descrição</label>
                   <textarea
                     id="description"
                     class="cds-text-area"
                     v-model.trim="form.description"
                     maxlength="500"
-                    placeholder="ObservaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes sobre a URL"
+                    placeholder="Observações sobre a URL"
                   ></textarea>
                 </div>
               </div>
@@ -660,7 +660,7 @@
             };
 
             if (!payload.name || !payload.url) {
-              this.setModalStatus('Preencha os campos obrigatÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³rios (Nome e URL).', 'error');
+              this.setModalStatus('Preencha os campos obrigatórios (Nome e URL).', 'error');
               return;
             }
 
@@ -691,7 +691,7 @@
             try {
               await gas('deleteUrl', item.id);
               if (this.form.id === item.id) this.resetForm();
-              await this.load('URL excluÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­da com sucesso.');
+              await this.load('URL excluída com sucesso.');
             } catch (err) {
               this.setStatus(err.message || 'Erro ao excluir.', 'error');
             } finally {
