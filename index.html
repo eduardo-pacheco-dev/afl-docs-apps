@@ -268,6 +268,24 @@
       .cds-link:focus { outline: 2px solid var(--cds-focus); outline-offset: 1px; }
       .row-actions { display: flex; gap: 0; margin: -7px -15px; }
       .empty-state { padding: 2.5rem 1rem !important; text-align: center; color: var(--cds-text-secondary); }
+      .cds-inline-loading {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--cds-text-secondary);
+        font-size: 14px;
+        line-height: 1.28572;
+      }
+      .cds-inline-loading__animation {
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid var(--cds-layer-accent);
+        border-top-color: var(--cds-interactive);
+        border-radius: 50%;
+        animation: cds-spin 0.7s linear infinite;
+        flex-shrink: 0;
+      }
+      @keyframes cds-spin { to { transform: rotate(360deg); } }
 
       /* Modal */
       .cds-modal-overlay {
@@ -400,7 +418,7 @@
       <div class="page-header">
         <p class="page-header__label">Gerenciamento</p>
         <h1>Cadastro de URLs</h1>
-        <p>Crie, visualize, edite e remova URLs cadastradas. Os dados são persistidos no Google Sheets.</p>
+        <p>Crie, visualize, edite e remova URLs cadastradas. Os dados sÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o persistidos no Google Sheets.</p>
       </div>
 
       <div class="page-status" v-if="status" aria-live="polite">
@@ -426,23 +444,28 @@
               <tr>
                 <th scope="col">Nome</th>
                 <th scope="col">URL</th>
-                <th scope="col">Descrição</th>
-                <th scope="col" style="width: 160px;">Ações</th>
+                <th scope="col">DescriÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o</th>
+                <th scope="col" style="width: 160px;">AÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes</th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="loading">
-                <td colspan="4" class="empty-state">Carregando dados...</td>
+                <td colspan="4" class="empty-state">
+                  <span class="cds-inline-loading" role="status" aria-live="polite">
+                    <span class="cds-inline-loading__animation" aria-hidden="true"></span>
+                    <span class="cds-inline-loading__text">Carregando dados...</span>
+                  </span>
+                </td>
               </tr>
               <tr v-else-if="!items.length">
-                <td colspan="4" class="empty-state">Nenhuma URL cadastrada. Clique em "Adicionar URL" para começar.</td>
+                <td colspan="4" class="empty-state">Nenhuma URL cadastrada. Clique em "Adicionar URL" para comeÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ar.</td>
               </tr>
               <tr v-for="item in items" :key="item.id">
                 <td class="cell-name">{{ item.name }}</td>
                 <td>
                   <a class="cds-link" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.url }}</a>
                 </td>
-                <td>{{ item.description || '—' }}</td>
+                <td>{{ item.description || 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â' }}</td>
                 <td>
                   <div class="row-actions">
                     <button
@@ -497,7 +520,7 @@
                     type="text"
                     maxlength="120"
                     required
-                    placeholder="Ex.: Documentação"
+                    placeholder="Ex.: DocumentaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o"
                     autocomplete="off"
                   >
                 </div>
@@ -515,13 +538,13 @@
                   >
                 </div>
                 <div class="field full">
-                  <label class="cds-label" for="description">Descrição</label>
+                  <label class="cds-label" for="description">DescriÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â£o</label>
                   <textarea
                     id="description"
                     class="cds-text-area"
                     v-model.trim="form.description"
                     maxlength="500"
-                    placeholder="Observações sobre a URL"
+                    placeholder="ObservaÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â§ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âµes sobre a URL"
                   ></textarea>
                 </div>
               </div>
@@ -607,6 +630,7 @@
           },
           async load(successMessage) {
             this.loading = true;
+            if (successMessage === undefined) this.setStatus('', 'info');
             try {
               const data = await gas('listUrls');
               this.items = Array.isArray(data) ? data : [];
@@ -636,7 +660,7 @@
             };
 
             if (!payload.name || !payload.url) {
-              this.setModalStatus('Preencha os campos obrigatórios (Nome e URL).', 'error');
+              this.setModalStatus('Preencha os campos obrigatÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³rios (Nome e URL).', 'error');
               return;
             }
 
@@ -667,7 +691,7 @@
             try {
               await gas('deleteUrl', item.id);
               if (this.form.id === item.id) this.resetForm();
-              await this.load('URL excluída com sucesso.');
+              await this.load('URL excluÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­da com sucesso.');
             } catch (err) {
               this.setStatus(err.message || 'Erro ao excluir.', 'error');
             } finally {
@@ -676,7 +700,6 @@
           }
         },
         mounted() {
-          this.setStatus('Carregando URLs...', 'info');
           this.load();
           this._onKeydown = (e) => {
             if (e.key === 'Escape' && this.showModal && !this.saving) this.closeModal();
