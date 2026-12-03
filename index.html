@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --danger: #dc2626;
+        --danger-hover: #b91c1c;
+        --border: #dbe3ee;
+        --secondary: #e5e7eb;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      [v-cloak] { display: none; }
+      .container {
+        max-width: 980px;
+        margin: 32px auto;
+        padding: 0 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        margin-bottom: 20px;
+      }
+      h1 { margin: 0 0 8px; font-size: 28px; }
+      h2 { margin: 0 0 16px; font-size: 20px; }
+      p.sub { margin: 0 0 24px; color: var(--muted); }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .field { display: flex; flex-direction: column; gap: 6px; }
+      .field.full { grid-column: 1 / -1; }
+      label { font-size: 14px; font-weight: 600; }
+      input, textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font: inherit;
+        color: var(--text);
+        background: #fff;
+      }
+      textarea { min-height: 80px; resize: vertical; }
+      .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+      button {
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.65; cursor: not-allowed; }
+      .primary { background: var(--primary); color: #fff; }
+      .primary:hover:not(:disabled) { background: var(--primary-hover); }
+      .secondary { background: var(--secondary); color: #111827; }
+      .danger { background: var(--danger); color: #fff; }
+      .danger:hover:not(:disabled) { background: var(--danger-hover); }
+      .small { padding: 6px 10px; font-size: 13px; }
+      .status {
+        min-height: 20px;
+        margin-top: 12px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .status.error { color: var(--danger); }
+      .table-wrap { overflow: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td {
+        text-align: left;
+        padding: 12px 8px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        font-size: 13px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+      }
+      td a { color: var(--primary); word-break: break-word; }
+      .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      .empty { color: var(--muted); padding: 20px 0; text-align: center; }
+      @media (max-width: 720px) {
+        .grid { grid-template-columns: 1fr; }
+        .field.full { grid-column: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="container" v-cloak>
+      <div class="card">
+        <h1>Cadastro de URLs</h1>
+        <p class="sub">Crie, visualize, edite e remova URLs cadastradas.</p>
+
+        <form @submit.prevent="save" novalidate>
+          <div class="grid">
+            <div class="field">
+              <label for="name">Nome *</label>
+              <input id="name" v-model.trim="form.name" type="text" maxlength="120" required placeholder="Ex: Documentação">
+            </div>
+            <div class="field">
+              <label for="url">URL *</label>
+              <input id="url" v-model.trim="form.url" type="url" maxlength="2048" required placeholder="https://exemplo.com">
+            </div>
+            <div class="field full">
+              <label for="description">Descrição</label>
+              <textarea id="description" v-model.trim="form.description" maxlength="500" placeholder="Observações sobre a URL"></textarea>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="primary" :disabled="saving">
+              {{ saving ? 'Salvando...' : (form.id ? 'Atualizar' : 'Salvar') }}
+            </button>
+            <button type="button" class="secondary" v-if="form.id" @click="resetForm" :disabled="saving">
+              Cancelar edição
+            </button>
+          </div>
+          <div class="status" :class="{ error: statusError }" aria-live="polite">{{ status }}</div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>URLs cadastradas</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>URL</th>
+                <th>Descrição</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="loading">
+                <td colspan="4" class="empty">Carregando...</td>
+              </tr>
+              <tr v-else-if="!items.length">
+                <td colspan="4" class="empty">Nenhuma URL cadastrada.</td>
+              </tr>
+              <tr v-for="item in items" :key="item.id">
+                <td>{{ item.name }}</td>
+                <td><a :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.url }}</a></td>
+                <td>{{ item.description || '-' }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="secondary small" @click="edit(item)" :disabled="saving || deletingId === item.id">Editar</button>
+                    <button type="button" class="danger small" @click="remove(item)" :disabled="saving || deletingId === item.id">
+                      {{ deletingId === item.id ? 'Excluindo...' : 'Excluir' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const { createApp } = Vue;
+
+      function gas(method, ...args) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(err => reject(err || new Error('Erro inesperado.')))
+            [method](...args);
+        });
+      }
+
+      createApp({
+        data() {
+          return {
+            items: [],
+            form: { id: '', name: '', url: '', description: '' },
+            loading: false,
+            saving: false,
+            deletingId: '',
+            status: '',
+            statusError: false
+          };
+        },
+        methods: {
+          setStatus(message, isError = false) {
+            this.status = message || '';
+            this.statusError = !!isError;
+          },
+          resetForm() {
+            this.form = { id: '', name: '', url: '', description: '' };
+          },
+          async load(successMessage) {
+            this.loading = true;
+            try {
+              const data = await gas('listUrls');
+              this.items = Array.isArray(data) ? data : [];
+              if (successMessage !== undefined) this.setStatus(successMessage);
+            } catch (err) {
+              this.setStatus(err.message || 'Erro ao carregar URLs.', true);
+            } finally {
+              this.loading = false;
+            }
+          },
+          edit(item) {
+            this.form = {
+              id: item.id,
+              name: item.name || '',
+              url: item.url || '',
+              description: item.description || ''
+            };
+            this.setStatus('Editando registro.');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          },
+          async save() {
+            const payload = {
+              name: this.form.name,
+              url: this.form.url,
+              description: this.form.description
+            };
+
+            if (!payload.name || !payload.url) {
+              this.setStatus('Preencha os campos obrigatórios.', true);
+              return;
+            }
+
+            this.saving = true;
+            this.setStatus(this.form.id ? 'Atualizando...' : 'Salvando...');
+            try {
+              if (this.form.id) {
+                await gas('updateUrl', this.form.id, payload);
+                this.resetForm();
+                await this.load('URL atualizada com sucesso.');
+              } else {
+                await gas('createUrl', payload);
+                this.resetForm();
+                await this.load('URL cadastrada com sucesso.');
+              }
+            } catch (err) {
+              this.setStatus(err.message || 'Erro ao salvar.', true);
+            } finally {
+              this.saving = false;
+            }
+          },
+          async remove(item) {
+            if (!window.confirm('Excluir a URL "' + String(item.name || '') + '"?')) return;
+            this.deletingId = item.id;
+            this.setStatus('Excluindo...');
+            try {
+              await gas('deleteUrl', item.id);
+              if (this.form.id === item.id) this.resetForm();
+              await this.load('URL excluída com sucesso.');
+            } catch (err) {
+              this.setStatus(err.message || 'Erro ao excluir.', true);
+            } finally {
+              this.deletingId = '';
+            }
+          }
+        },
+        mounted() {
+          this.setStatus('Carregando URLs...');
+          this.load();
+        }
+      }).mount('#app');
+    </script>
+  </body>
+</html>
