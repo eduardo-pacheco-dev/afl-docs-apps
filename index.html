@@ -281,11 +281,6 @@
     </header>
 
     <div id="app" class="page" v-cloak>
-      <div class="page-header">
-        <p class="page-header__label">Gerenciamento</p>
-        <h1>Cadastro de URLs</h1>
-        <p>Crie, visualize, edite e remova URLs cadastradas. Os dados são persistidos no Google Sheets.</p>
-      </div>
 
       <div class="page-status" v-if="status" aria-live="polite">
         <div class="cds-inline-notification" :class="notificationClass(statusType)">
