@@ -15,7 +15,7 @@
         --cds-layer: #ffffff;
         --cds-layer-hover: #e8e8e8;
         --cds-layer-accent: #e0e0e0;
-        --cds-field: #ffffff;
+        --cds-field: #f4f4f4;
         --cds-field-hover: #e8e8e8;
         --cds-border-subtle: #e0e0e0;
         --cds-border-strong: #8d8d8d;
@@ -35,6 +35,7 @@
         --cds-support-success: #24a148;
         --cds-focus: #0f62fe;
         --cds-focus-inset: #ffffff;
+        --cds-overlay: rgba(22, 22, 22, 0.5);
         --cds-spacing-03: 0.5rem;
         --cds-spacing-04: 0.75rem;
         --cds-spacing-05: 1rem;
@@ -75,24 +76,18 @@
         font-weight: 600;
         letter-spacing: 0.1px;
         color: #f4f4f4;
-        text-decoration: none;
         display: flex;
         align-items: center;
         gap: 0.5rem;
       }
-      .cds-header__name-prefix {
-        font-weight: 400;
-      }
+      .cds-header__name-prefix { font-weight: 400; }
       .cds-header__divider {
         width: 1px;
         height: 24px;
         background: #393939;
         margin: 0 1rem;
       }
-      .cds-header__title {
-        font-size: 14px;
-        color: #c6c6c6;
-      }
+      .cds-header__title { font-size: 14px; color: #c6c6c6; }
 
       /* Page */
       .page {
@@ -100,12 +95,9 @@
         margin: 0 auto;
         padding: var(--cds-spacing-07) var(--cds-spacing-05) var(--cds-spacing-09);
       }
-      .page-header {
-        margin-bottom: var(--cds-spacing-07);
-      }
+      .page-header { margin-bottom: var(--cds-spacing-07); }
       .page-header__label {
         font-size: 12px;
-        font-weight: 400;
         color: var(--cds-text-secondary);
         margin: 0 0 0.25rem;
         letter-spacing: 0.32px;
@@ -116,95 +108,36 @@
         line-height: 1.25;
         font-weight: 400;
         letter-spacing: 0;
-        color: var(--cds-text-primary);
       }
       .page-header p {
         margin: 0;
-        font-size: 14px;
         color: var(--cds-text-secondary);
         max-width: 640px;
       }
 
-      /* Tile / Card */
+      /* Tile */
       .cds-tile {
         background: var(--cds-layer);
         padding: var(--cds-spacing-06);
         margin-bottom: var(--cds-spacing-06);
-        outline: 1px solid transparent;
+      }
+      .tile-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: var(--cds-spacing-05);
+        flex-wrap: wrap;
       }
       .cds-tile__title {
         font-size: 20px;
         font-weight: 400;
         line-height: 1.4;
-        letter-spacing: 0;
-        margin: 0 0 var(--cds-spacing-05);
-        color: var(--cds-text-primary);
+        margin: 0;
       }
-
-      /* Form grid */
-      .form-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--cds-spacing-06) var(--cds-spacing-05);
-      }
-      .field { display: flex; flex-direction: column; min-width: 0; }
-      .field.full { grid-column: 1 / -1; }
-
-      .cds-label {
-        font-size: 12px;
-        font-weight: 400;
-        line-height: 1.33333;
-        letter-spacing: 0.32px;
-        color: var(--cds-text-secondary);
-        margin-bottom: 0.5rem;
-        display: inline-block;
-      }
-      .cds-label .req { color: var(--cds-danger); margin-left: 2px; }
-
-      .cds-text-input,
-      .cds-text-area {
-        width: 100%;
-        font-family: inherit;
-        font-size: 14px;
-        line-height: 1.28572;
-        letter-spacing: 0.16px;
-        color: var(--cds-text-primary);
-        background: var(--cds-field);
-        border: none;
-        border-bottom: 1px solid var(--cds-border-strong);
-        padding: 11px 16px;
-        height: 40px;
-        outline: 2px solid transparent;
-        outline-offset: -2px;
-        transition: outline 70ms cubic-bezier(.2,0,.38,.9), background 70ms;
-      }
-      .cds-text-area {
-        height: auto;
-        min-height: 96px;
-        resize: vertical;
-        padding: 11px 16px;
-      }
-      .cds-text-input::placeholder,
-      .cds-text-area::placeholder {
-        color: var(--cds-text-placeholder);
-      }
-      .cds-text-input:hover,
-      .cds-text-area:hover {
-        background: var(--cds-field-hover);
-      }
-      .cds-text-input:focus,
-      .cds-text-area:focus {
-        outline: 2px solid var(--cds-focus);
-        outline-offset: -2px;
-      }
+      .tile-header .cds-tile__title { margin: 0; }
 
       /* Buttons */
-      .form-actions {
-        display: flex;
-        gap: 0;
-        margin-top: var(--cds-spacing-06);
-        flex-wrap: wrap;
-      }
       .cds-btn {
         font-family: inherit;
         font-size: 14px;
@@ -219,7 +152,6 @@
         gap: 2rem;
         min-height: 48px;
         padding: 13px 63px 13px 15px;
-        text-decoration: none;
         position: relative;
         white-space: nowrap;
         transition: background 70ms cubic-bezier(.2,0,.38,.9), color 70ms;
@@ -255,6 +187,8 @@
         color: var(--cds-interactive);
         padding: 13px 15px;
         min-height: 40px;
+        gap: 0.5rem;
+        justify-content: center;
       }
       .cds-btn--ghost:hover:not(:disabled) { background: var(--cds-layer-hover); color: var(--cds-link-primary-hover); }
       .cds-btn--danger-ghost {
@@ -262,6 +196,8 @@
         color: var(--cds-danger);
         padding: 13px 15px;
         min-height: 40px;
+        gap: 0.5rem;
+        justify-content: center;
       }
       .cds-btn--danger-ghost:hover:not(:disabled) { background: #fff1f1; color: var(--cds-danger-hover); }
       .cds-btn--sm {
@@ -287,11 +223,8 @@
         transform: none;
       }
 
-      /* Notification / status */
-      .status-row {
-        margin-top: var(--cds-spacing-05);
-        min-height: 20px;
-      }
+      /* Inline notification */
+      .page-status { margin-bottom: var(--cds-spacing-05); }
       .cds-inline-notification {
         display: flex;
         align-items: flex-start;
@@ -303,34 +236,18 @@
         background: #defbe6;
         color: var(--cds-text-primary);
       }
-      .cds-inline-notification--error {
-        border-left-color: var(--cds-support-error);
-        background: #fff1f1;
-      }
-      .cds-inline-notification--info {
-        border-left-color: var(--cds-interactive);
-        background: #edf5ff;
-      }
+      .cds-inline-notification--error { border-left-color: var(--cds-support-error); background: #fff1f1; }
+      .cds-inline-notification--info { border-left-color: var(--cds-interactive); background: #edf5ff; }
       .cds-inline-notification__text { flex: 1; }
 
       /* Data table */
-      .table-container {
-        overflow-x: auto;
-        margin: 0 -var(--cds-spacing-06) calc(-1 * var(--cds-spacing-06));
-      }
-      .cds-table {
-        width: 100%;
-        border-collapse: collapse;
-        border-spacing: 0;
-        background: var(--cds-layer);
-      }
+      .table-container { overflow-x: auto; margin: 0 -var(--cds-spacing-06) calc(-1 * var(--cds-spacing-06)); }
+      .cds-table { width: 100%; border-collapse: collapse; border-spacing: 0; background: var(--cds-layer); }
       .cds-table th {
         background: #e0e0e0;
         color: var(--cds-text-primary);
         font-size: 14px;
         font-weight: 600;
-        line-height: 1.28572;
-        letter-spacing: 0.16px;
         text-align: left;
         padding: 15px 16px;
         border-bottom: 1px solid var(--cds-border-subtle);
@@ -338,53 +255,135 @@
       }
       .cds-table td {
         font-size: 14px;
-        line-height: 1.28572;
-        letter-spacing: 0.16px;
         color: var(--cds-text-secondary);
         padding: 15px 16px;
         border-bottom: 1px solid var(--cds-border-subtle);
         vertical-align: top;
         background: var(--cds-layer);
       }
-      .cds-table tbody tr:hover td {
-        background: var(--cds-layer-hover);
-        color: var(--cds-text-primary);
-      }
-      .cds-table td.cell-name {
-        color: var(--cds-text-primary);
-        font-weight: 400;
-      }
-      .cds-link {
-        color: var(--cds-link-primary);
-        text-decoration: none;
-        word-break: break-word;
-      }
-      .cds-link:hover {
-        color: var(--cds-link-primary-hover);
-        text-decoration: underline;
-      }
-      .cds-link:focus {
-        outline: 2px solid var(--cds-focus);
-        outline-offset: 1px;
-      }
-      .row-actions {
+      .cds-table tbody tr:hover td { background: var(--cds-layer-hover); color: var(--cds-text-primary); }
+      .cds-table td.cell-name { color: var(--cds-text-primary); }
+      .cds-link { color: var(--cds-link-primary); text-decoration: none; word-break: break-word; }
+      .cds-link:hover { color: var(--cds-link-primary-hover); text-decoration: underline; }
+      .cds-link:focus { outline: 2px solid var(--cds-focus); outline-offset: 1px; }
+      .row-actions { display: flex; gap: 0; margin: -7px -15px; }
+      .empty-state { padding: 2.5rem 1rem !important; text-align: center; color: var(--cds-text-secondary); }
+
+      /* Modal */
+      .cds-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: var(--cds-overlay);
         display: flex;
-        gap: 0;
-        margin: -7px -15px;
+        align-items: flex-start;
+        justify-content: center;
+        z-index: 9000;
+        overflow-y: auto;
+        padding: 3rem 1rem;
       }
-      .empty-state {
-        padding: 2.5rem 1rem !important;
-        text-align: center;
+      .cds-modal {
+        background: var(--cds-layer);
+        width: 100%;
+        max-width: 640px;
+        margin: auto;
+        position: relative;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+      }
+      .cds-modal-header {
+        padding: 1rem 3rem 1rem 1rem;
+        border-bottom: 1px solid transparent;
+      }
+      .cds-modal-label {
+        font-size: 12px;
         color: var(--cds-text-secondary);
+        margin: 0 0 0.25rem;
+        letter-spacing: 0.32px;
+      }
+      .cds-modal-title {
+        font-size: 20px;
+        font-weight: 400;
+        line-height: 1.4;
+        margin: 0;
+        color: var(--cds-text-primary);
+      }
+      .cds-modal-close {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 48px;
+        height: 48px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--cds-text-primary);
+        transition: background 70ms;
+      }
+      .cds-modal-close:hover:not(:disabled) { background: var(--cds-layer-hover); }
+      .cds-modal-close:focus { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+      .cds-modal-close:disabled { opacity: 0.5; cursor: not-allowed; }
+      .cds-modal-close svg { width: 20px; height: 20px; fill: currentColor; }
+      .cds-modal-body {
+        padding: 0 1rem 1.5rem;
+      }
+      .cds-modal-body .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--cds-spacing-06) var(--cds-spacing-05);
+      }
+      .field { display: flex; flex-direction: column; min-width: 0; }
+      .field.full { grid-column: 1 / -1; }
+      .cds-label {
+        font-size: 12px;
+        line-height: 1.33333;
+        letter-spacing: 0.32px;
+        color: var(--cds-text-secondary);
+        margin-bottom: 0.5rem;
+      }
+      .cds-label .req { color: var(--cds-danger); margin-left: 2px; }
+      .cds-text-input, .cds-text-area {
+        width: 100%;
+        font-family: inherit;
         font-size: 14px;
+        line-height: 1.28572;
+        letter-spacing: 0.16px;
+        color: var(--cds-text-primary);
+        background: var(--cds-field);
+        border: none;
+        border-bottom: 1px solid var(--cds-border-strong);
+        padding: 11px 16px;
+        height: 40px;
+        outline: 2px solid transparent;
+        outline-offset: -2px;
+        transition: outline 70ms cubic-bezier(.2,0,.38,.9), background 70ms;
+      }
+      .cds-text-area { height: auto; min-height: 96px; resize: vertical; }
+      .cds-text-input::placeholder, .cds-text-area::placeholder { color: var(--cds-text-placeholder); }
+      .cds-text-input:hover, .cds-text-area:hover { background: var(--cds-field-hover); }
+      .cds-text-input:focus, .cds-text-area:focus { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+      .modal-status { margin-top: var(--cds-spacing-05); }
+      .cds-modal-footer {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .cds-modal-footer .cds-btn {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        min-height: 64px;
+        padding: 15px 63px 15px 15px;
+        align-items: flex-start;
       }
 
       @media (max-width: 672px) {
-        .form-grid { grid-template-columns: 1fr; }
-        .field.full { grid-column: auto; }
-        .cds-btn--primary, .cds-btn--secondary { min-width: 0; flex: 1; }
         .page { padding: var(--cds-spacing-06) var(--cds-spacing-05); }
         .page-header h1 { font-size: 28px; }
+        .cds-modal-body .form-grid { grid-template-columns: 1fr; }
+        .field.full { grid-column: auto; }
+        .tile-header { flex-direction: column; align-items: stretch; }
+        .tile-header .cds-btn { width: 100%; min-width: 0; }
       }
     </style>
   </head>
@@ -404,71 +403,23 @@
         <p>Crie, visualize, edite e remova URLs cadastradas. Os dados são persistidos no Google Sheets.</p>
       </div>
 
-      <section class="cds-tile" aria-labelledby="form-title">
-        <h2 class="cds-tile__title" id="form-title">{{ form.id ? 'Editar URL' : 'Adicionar URL' }}</h2>
-
-        <form @submit.prevent="save" novalidate>
-          <div class="form-grid">
-            <div class="field">
-              <label class="cds-label" for="name">Nome <span class="req" aria-hidden="true">*</span></label>
-              <input
-                id="name"
-                class="cds-text-input"
-                v-model.trim="form.name"
-                type="text"
-                maxlength="120"
-                required
-                placeholder="Ex.: Documentação"
-                autocomplete="off"
-              >
-            </div>
-            <div class="field">
-              <label class="cds-label" for="url">URL <span class="req" aria-hidden="true">*</span></label>
-              <input
-                id="url"
-                class="cds-text-input"
-                v-model.trim="form.url"
-                type="url"
-                maxlength="2048"
-                required
-                placeholder="https://exemplo.com"
-                autocomplete="off"
-              >
-            </div>
-            <div class="field full">
-              <label class="cds-label" for="description">Descrição</label>
-              <textarea
-                id="description"
-                class="cds-text-area"
-                v-model.trim="form.description"
-                maxlength="500"
-                placeholder="Observações sobre a URL"
-              ></textarea>
-            </div>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" class="cds-btn cds-btn--primary" :disabled="saving">
-              <span>{{ saving ? 'Salvando...' : (form.id ? 'Atualizar' : 'Salvar') }}</span>
-              <svg class="cds-btn__icon" focusable="false" preserveAspectRatio="xMidYMid meet" viewBox="0 0 16 16" aria-hidden="true" v-if="!saving">
-                <path d="M9.3 3.7L13.1 7.5 1 7.5 1 8.5 13.1 8.5 9.3 12.3 10 13 15 8 10 3z"></path>
-              </svg>
-            </button>
-            <button type="button" class="cds-btn cds-btn--secondary" v-if="form.id" @click="resetForm" :disabled="saving">
-              <span>Cancelar</span>
-            </button>
-          </div>
-
-          <div class="status-row" aria-live="polite">
-            <div v-if="status" class="cds-inline-notification" :class="statusError ? 'cds-inline-notification--error' : (statusInfo ? 'cds-inline-notification--info' : '')">
-              <span class="cds-inline-notification__text">{{ status }}</span>
-            </div>
-          </div>
-        </form>
-      </section>
+      <div class="page-status" v-if="status" aria-live="polite">
+        <div class="cds-inline-notification" :class="notificationClass(statusType)">
+          <span class="cds-inline-notification__text">{{ status }}</span>
+        </div>
+      </div>
 
       <section class="cds-tile" aria-labelledby="table-title">
-        <h2 class="cds-tile__title" id="table-title">URLs cadastradas</h2>
+        <div class="tile-header">
+          <h2 class="cds-tile__title" id="table-title">URLs cadastradas</h2>
+          <button type="button" class="cds-btn cds-btn--primary" @click="openCreate">
+            <span>Adicionar URL</span>
+            <svg class="cds-btn__icon" focusable="false" preserveAspectRatio="xMidYMid meet" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M17 15L17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"></path>
+            </svg>
+          </button>
+        </div>
+
         <div class="table-container">
           <table class="cds-table">
             <thead>
@@ -484,7 +435,7 @@
                 <td colspan="4" class="empty-state">Carregando dados...</td>
               </tr>
               <tr v-else-if="!items.length">
-                <td colspan="4" class="empty-state">Nenhuma URL cadastrada. Adicione a primeira acima.</td>
+                <td colspan="4" class="empty-state">Nenhuma URL cadastrada. Clique em "Adicionar URL" para começar.</td>
               </tr>
               <tr v-for="item in items" :key="item.id">
                 <td class="cell-name">{{ item.name }}</td>
@@ -519,10 +470,87 @@
           </table>
         </div>
       </section>
+
+      <!-- Modal -->
+      <div v-if="showModal" class="cds-modal-overlay" @click.self="closeModal">
+        <div class="cds-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <div class="cds-modal-header">
+            <p class="cds-modal-label">Cadastro de URL</p>
+            <h3 id="modal-title" class="cds-modal-title">{{ form.id ? 'Editar URL' : 'Adicionar URL' }}</h3>
+            <button type="button" class="cds-modal-close" @click="closeModal" :disabled="saving" aria-label="Fechar">
+              <svg focusable="false" preserveAspectRatio="xMidYMid meet" viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M24 9.4L22.6 8 16 14.6 9.4 8 8 9.4 14.6 16 8 22.6 9.4 24 16 17.4 22.6 24 24 22.6 17.4 16 24 9.4z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <form @submit.prevent="save" novalidate>
+            <div class="cds-modal-body">
+              <div class="form-grid">
+                <div class="field">
+                  <label class="cds-label" for="name">Nome <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    id="name"
+                    ref="nameInput"
+                    class="cds-text-input"
+                    v-model.trim="form.name"
+                    type="text"
+                    maxlength="120"
+                    required
+                    placeholder="Ex.: Documentação"
+                    autocomplete="off"
+                  >
+                </div>
+                <div class="field">
+                  <label class="cds-label" for="url">URL <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    id="url"
+                    class="cds-text-input"
+                    v-model.trim="form.url"
+                    type="url"
+                    maxlength="2048"
+                    required
+                    placeholder="https://exemplo.com"
+                    autocomplete="off"
+                  >
+                </div>
+                <div class="field full">
+                  <label class="cds-label" for="description">Descrição</label>
+                  <textarea
+                    id="description"
+                    class="cds-text-area"
+                    v-model.trim="form.description"
+                    maxlength="500"
+                    placeholder="Observações sobre a URL"
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="modal-status" v-if="modalStatus" aria-live="polite">
+                <div class="cds-inline-notification" :class="notificationClass(modalStatusType)">
+                  <span class="cds-inline-notification__text">{{ modalStatus }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="cds-modal-footer">
+              <button type="button" class="cds-btn cds-btn--secondary" @click="closeModal" :disabled="saving">
+                <span>Cancelar</span>
+              </button>
+              <button type="submit" class="cds-btn cds-btn--primary" :disabled="saving">
+                <span>{{ saving ? 'Salvando...' : (form.id ? 'Atualizar' : 'Salvar') }}</span>
+                <svg class="cds-btn__icon" focusable="false" preserveAspectRatio="xMidYMid meet" viewBox="0 0 16 16" aria-hidden="true" v-if="!saving">
+                  <path d="M9.3 3.7L13.1 7.5 1 7.5 1 8.5 13.1 8.5 9.3 12.3 10 13 15 8 10 3z"></path>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
 
     <script>
-      const { createApp } = Vue;
+      const { createApp, nextTick } = Vue;
 
       function gas(method, ...args) {
         return new Promise((resolve, reject) => {
@@ -538,22 +566,44 @@
           return {
             items: [],
             form: { id: '', name: '', url: '', description: '' },
+            showModal: false,
             loading: false,
             saving: false,
             deletingId: '',
             status: '',
-            statusError: false,
-            statusInfo: false
+            statusType: 'info',
+            modalStatus: '',
+            modalStatusType: 'info'
           };
         },
         methods: {
+          notificationClass(type) {
+            if (type === 'error') return 'cds-inline-notification--error';
+            if (type === 'info') return 'cds-inline-notification--info';
+            return '';
+          },
           setStatus(message, type) {
             this.status = message || '';
-            this.statusError = type === 'error';
-            this.statusInfo = type === 'info';
+            this.statusType = type || 'success';
+          },
+          setModalStatus(message, type) {
+            this.modalStatus = message || '';
+            this.modalStatusType = type || 'info';
           },
           resetForm() {
             this.form = { id: '', name: '', url: '', description: '' };
+          },
+          openCreate() {
+            this.resetForm();
+            this.setModalStatus('', 'info');
+            this.showModal = true;
+            nextTick(() => { if (this.$refs.nameInput) this.$refs.nameInput.focus(); });
+          },
+          closeModal() {
+            if (this.saving) return;
+            this.showModal = false;
+            this.setModalStatus('', 'info');
+            this.resetForm();
           },
           async load(successMessage) {
             this.loading = true;
@@ -574,8 +624,9 @@
               url: item.url || '',
               description: item.description || ''
             };
-            this.setStatus('Editando registro. Altere os campos e clique em Atualizar.', 'info');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            this.setModalStatus('', 'info');
+            this.showModal = true;
+            nextTick(() => { if (this.$refs.nameInput) this.$refs.nameInput.focus(); });
           },
           async save() {
             const payload = {
@@ -585,24 +636,26 @@
             };
 
             if (!payload.name || !payload.url) {
-              this.setStatus('Preencha os campos obrigatórios (Nome e URL).', 'error');
+              this.setModalStatus('Preencha os campos obrigatórios (Nome e URL).', 'error');
               return;
             }
 
             this.saving = true;
-            this.setStatus(this.form.id ? 'Atualizando registro...' : 'Salvando registro...', 'info');
+            this.setModalStatus(this.form.id ? 'Atualizando registro...' : 'Salvando registro...', 'info');
             try {
               if (this.form.id) {
                 await gas('updateUrl', this.form.id, payload);
+                this.showModal = false;
                 this.resetForm();
                 await this.load('URL atualizada com sucesso.');
               } else {
                 await gas('createUrl', payload);
+                this.showModal = false;
                 this.resetForm();
                 await this.load('URL cadastrada com sucesso.');
               }
             } catch (err) {
-              this.setStatus(err.message || 'Erro ao salvar.', 'error');
+              this.setModalStatus(err.message || 'Erro ao salvar.', 'error');
             } finally {
               this.saving = false;
             }
@@ -625,6 +678,13 @@
         mounted() {
           this.setStatus('Carregando URLs...', 'info');
           this.load();
+          this._onKeydown = (e) => {
+            if (e.key === 'Escape' && this.showModal && !this.saving) this.closeModal();
+          };
+          document.addEventListener('keydown', this._onKeydown);
+        },
+        beforeUnmount() {
+          document.removeEventListener('keydown', this._onKeydown);
         }
       }).mount('#app');
     </script>
