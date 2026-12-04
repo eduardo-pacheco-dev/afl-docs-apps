@@ -4,7 +4,7 @@ const HEADERS = ['id', 'name', 'url', 'description', 'createdAt', 'updatedAt'];
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
-    .setTitle('Cadastro de URLs');
+    .setTitle('AFL Engenharia - Apps');
 }
 
 function getSpreadsheet_() {
