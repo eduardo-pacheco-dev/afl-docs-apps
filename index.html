@@ -111,8 +111,26 @@
       .page-header p { margin: 0; color: var(--cds-text-secondary); max-width: 640px; }
 
       .cds-tile { background: transparent; padding: 0; margin-bottom: var(--cds-spacing-06); }
-      .tile-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: var(--cds-spacing-06); flex-wrap: wrap; }
+      .tile-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: var(--cds-spacing-05); flex-wrap: wrap; }
       .cds-tile__title { font-size: 20px; font-weight: 400; line-height: 1.4; margin: 0; color: var(--cds-text-primary); }
+      .search-bar { margin-bottom: var(--cds-spacing-06); }
+      .cds-search { position: relative; width: 100%; max-width: 400px; }
+      .cds-search__icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; fill: var(--cds-text-secondary); pointer-events: none; }
+      .cds-search__input {
+        width: 100%; height: 40px; padding: 0 2.5rem 0 2.75rem; font-family: inherit; font-size: 14px; letter-spacing: 0.16px;
+        color: var(--cds-text-primary); background: var(--cds-field); border: none; border-bottom: 1px solid var(--cds-border-strong);
+        outline: 2px solid transparent; outline-offset: -2px; transition: outline 70ms cubic-bezier(.2,0,.38,.9), background 70ms;
+      }
+      .cds-search__input::placeholder { color: var(--cds-text-placeholder); }
+      .cds-search__input:hover { background: var(--cds-field-hover); }
+      .cds-search__input:focus { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+      .cds-search__clear {
+        position: absolute; right: 0; top: 0; width: 40px; height: 40px; border: none; background: transparent; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; color: var(--cds-text-primary);
+      }
+      .cds-search__clear:hover { background: var(--cds-layer-hover); }
+      .cds-search__clear:focus { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+      .cds-search__clear svg { width: 16px; height: 16px; fill: currentColor; }
 
       .cds-btn {
         font-family: inherit; font-size: 14px; font-weight: 400; line-height: 1.28572; letter-spacing: 0.16px;
@@ -298,6 +316,28 @@
           </button>
         </div>
 
+        <div class="search-bar">
+          <div class="cds-search">
+            <svg class="cds-search__icon" focusable="false" preserveAspectRatio="xMidYMid meet" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M15,14.3L10.7,10c1.9-2.3,1.6-5.8-0.7-7.7S4.2,0.7,2.3,3S0.7,8.8,3,10.7c2,1.7,5,1.7,7,0l4.3,4.3L15,14.3z M2,6.5 C2,4,4,2,6.5,2S11,4,11,6.5S9,11,6.5,11S2,9,2,6.5z"></path>
+            </svg>
+            <input
+              id="search-apps"
+              class="cds-search__input"
+              type="search"
+              v-model.trim="searchQuery"
+              placeholder="Pesquisar apps"
+              aria-label="Pesquisar apps"
+              autocomplete="off"
+            >
+            <button v-if="searchQuery" type="button" class="cds-search__clear" @click="searchQuery = ''" aria-label="Limpar pesquisa">
+              <svg focusable="false" preserveAspectRatio="xMidYMid meet" viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M24 9.4L22.6 8 16 14.6 9.4 8 8 9.4 14.6 16 8 22.6 9.4 24 16 17.4 22.6 24 24 22.6 17.4 16 24 9.4z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
         <div v-if="loading" class="empty-state-card">
           <span class="cds-inline-loading" role="status" aria-live="polite">
             <span class="cds-inline-loading__animation" aria-hidden="true"></span>
@@ -305,12 +345,16 @@
           </span>
         </div>
 
-        <div v-else-if="!items.length" class="empty-state-card">
+                <div v-else-if="!items.length" class="empty-state-card">
           Nenhuma URL cadastrada. Clique em "Adicionar URL" para começar.
         </div>
 
+        <div v-else-if="!filteredItems.length" class="empty-state-card">
+          Nenhum app encontrado para "{{ searchQuery }}".
+        </div>
+
         <div v-else class="url-grid">
-          <article class="app-tile" v-for="item in items" :key="item.id">
+          <article class="app-tile" v-for="item in filteredItems" :key="item.id">
             <a class="app-tile__main" :href="item.url" target="_blank" rel="noopener noreferrer" :title="item.name + ' - ' + item.url">
               <span class="app-tile__icon" :style="{ background: tileColor(item) }" aria-hidden="true">{{ tileInitial(item) }}</span>
               <span class="app-tile__name">{{ item.name }}</span>
@@ -392,6 +436,7 @@
         data() {
           return {
             items: [],
+            searchQuery: '',
             form: { id: '', name: '', url: '', description: '' },
             showModal: false,
             loading: false,
@@ -402,6 +447,18 @@
             modalStatus: '',
             modalStatusType: 'info'
           };
+        },
+        computed: {
+          filteredItems() {
+            const q = String(this.searchQuery || '').trim().toLowerCase();
+            if (!q) return this.items;
+            return this.items.filter(item => {
+              const name = String(item.name || '').toLowerCase();
+              const url = String(item.url || '').toLowerCase();
+              const desc = String(item.description || '').toLowerCase();
+              return name.includes(q) || url.includes(q) || desc.includes(q);
+            });
+          }
         },
         methods: {
           notificationClass(type) {
