@@ -1,4 +1,4 @@
-const SHEET_NAME = 'URLs';
+const SHEET_NAME = 'APPS';
 const SPREADSHEET_ID_KEY = 'URL_SPREADSHEET_ID';
 const HEADERS = ['id', 'name', 'url', 'description', 'createdAt', 'updatedAt'];
 
@@ -21,7 +21,7 @@ function getSpreadsheet_() {
   }
 
   if (!ss) {
-    ss = SpreadsheetApp.create('Cadastro de URLs - Dados');
+    ss = SpreadsheetApp.create('Cadastro de Apps - Dados');
     props.setProperty(SPREADSHEET_ID_KEY, ss.getId());
   }
 
@@ -32,7 +32,14 @@ function getSheet_() {
   var ss = getSpreadsheet_();
   var sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
+    // Backward compatibility with previously created sheet name
+    var legacy = ss.getSheetByName('URLs');
+    if (legacy) {
+      legacy.setName(SHEET_NAME);
+      sheet = legacy;
+    } else {
+      sheet = ss.insertSheet(SHEET_NAME);
+    }
   }
 
   ensureHeaders_(sheet);
